@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "JSONPlaceholder — QA Portfolio",
+    "description": "Коллекция для тестирования REST API JSONPlaceholder. Реальные результаты получены в Postman v10.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://jsonplaceholder.typicode.com", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "GET — Список пользователей",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 200', () => pm.response.to.have.status(200));",
+              "pm.test('Ответ — массив', () => {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an('array');",
+              "  pm.expect(json.length).to.be.greaterThan(0);",
+              "});",
+              "pm.test('Каждый пользователь имеет id, name, email', () => {",
+              "  pm.response.json().forEach(user => {",
+              "    pm.expect(user).to.have.property('id');",
+              "    pm.expect(user).to.have.property('name');",
+              "    pm.expect(user).to.have.property('email');",
+              "  });",
+              "});",
+              "pm.test('Время ответа < 2000ms', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET — Один пользователь (id=1)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 200', () => pm.response.to.have.status(200));",
+              "pm.test('ID пользователя равен 1', () => {",
+              "  pm.expect(pm.response.json().id).to.eql(1);",
+              "});",
+              "pm.test('Email содержит @', () => {",
+              "  pm.expect(pm.response.json().email).to.include('@');",
+              "});",
+              "pm.test('Время ответа < 2000ms', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET — Несуществующий пользователь (id=999)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 404', () => pm.response.to.have.status(404));",
+              "pm.test('Тело ответа пустое', () => {",
+              "  pm.expect(pm.response.json()).to.eql({});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST — Создание пользователя",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ivan Petrov\",\n  \"username\": \"ivanqa\",\n  \"email\": \"ivan@test.com\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 201', () => pm.response.to.have.status(201));",
+              "pm.test('Ответ содержит id', () => {",
+              "  pm.expect(pm.response.json()).to.have.property('id');",
+              "});",
+              "pm.test('Name соответствует отправленному', () => {",
+              "  pm.expect(pm.response.json().name).to.eql('Ivan Petrov');",
+              "});",
+              "pm.test('Время ответа < 2000ms', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT — Обновление пользователя (id=1)",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/users/1",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ivan Petrov Updated\",\n  \"username\": \"ivanqa\",\n  \"email\": \"ivan@test.com\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 200', () => pm.response.to.have.status(200));",
+              "pm.test('Name обновлён', () => {",
+              "  pm.expect(pm.response.json().name).to.eql('Ivan Petrov Updated');",
+              "});",
+              "pm.test('Ответ содержит id', () => {",
+              "  pm.expect(pm.response.json()).to.have.property('id');",
+              "});",
+              "pm.test('Время ответа < 2000ms', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE — Удаление пользователя (id=1)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/users/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Статус-код 200', () => pm.response.to.have.status(200));",
+              "pm.test('Тело ответа пустое', () => {",
+              "  pm.expect(pm.response.json()).to.eql({});",
+              "});",
+              "pm.test('Время ответа < 2000ms', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
